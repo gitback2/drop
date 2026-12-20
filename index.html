@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12150e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Drop</title>
+<style>
+:root{
+  --bg:#12150e;--panel:#1a1e13;--panel2:#212719;--line:#2f3623;
+  --ink:#ece6cf;--mute:#8e937b;--blaze:#ff6b1a;--moss:#a4bd5c;--warn:#ffd04d;
+  --cond:"Roboto Condensed","Barlow Condensed","Arial Narrow",sans-serif-condensed,system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--cond);-webkit-text-size-adjust:100%}
+body{
+  min-height:100dvh;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%231e2416' stroke-width='1.2'%3E%3Cellipse cx='330' cy='90' rx='30' ry='20'/%3E%3Cellipse cx='330' cy='90' rx='62' ry='42'/%3E%3Cellipse cx='330' cy='90' rx='98' ry='66'/%3E%3Cellipse cx='330' cy='90' rx='140' ry='92'/%3E%3Cellipse cx='60' cy='330' rx='34' ry='24'/%3E%3Cellipse cx='60' cy='330' rx='70' ry='48'/%3E%3Cellipse cx='60' cy='330' rx='112' ry='74'/%3E%3Cellipse cx='60' cy='330' rx='160' ry='104'/%3E%3C/svg%3E");
+  background-attachment:fixed;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px}
+button,select,input{font:inherit;color:inherit}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 0 8px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:26px;letter-spacing:.14em}
+.brand svg{width:34px;height:34px}
+.iconbtn{background:var(--panel);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 14px;letter-spacing:.12em;font-weight:700;font-size:14px;color:var(--moss)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
+.pick label{display:block;font-size:11px;letter-spacing:.2em;color:var(--mute);font-weight:700}
+.pick select{width:100%;height:46px;margin-top:3px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;font-weight:600;appearance:none;text-overflow:ellipsis}
+
+.result{position:sticky;top:0;z-index:5;margin:0 -14px 12px;padding:10px 14px 10px;background:linear-gradient(#12150e 82%,rgba(18,21,14,0));}
+.rbox{background:var(--panel2);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.rgrid{display:grid;grid-template-columns:1fr 1fr}
+.rcell{padding:10px 14px 10px}
+.rcell+.rcell{border-left:1px solid var(--line)}
+.lab{font-size:11px;letter-spacing:.22em;color:var(--mute);font-weight:700}
+.dir{font-size:20px;font-weight:800;letter-spacing:.1em;color:var(--blaze);margin-top:2px;min-height:24px}
+.big{font-size:54px;line-height:.95;font-weight:800;font-variant-numeric:tabular-nums}
+.big small{font-size:16px;color:var(--mute);margin-left:5px;letter-spacing:.08em}
+.clk{font-size:20px;font-weight:700;color:var(--moss);margin-top:3px;font-variant-numeric:tabular-nums}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 14px;border-top:1px solid var(--line);background:#161a10;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.meta b{color:var(--mute);font-weight:600;font-size:12px;letter-spacing:.12em;margin-right:4px}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px 14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:12px;letter-spacing:.24em;color:var(--mute);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.card h2 span{color:var(--moss);letter-spacing:.08em;font-size:13px}
+.stepper{display:grid;grid-template-columns:64px 1fr 64px;gap:8px;align-items:stretch}
+.stepper button{height:58px;font-size:34px;font-weight:700;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+.stepper button:active{background:var(--blaze);color:#150c04}
+.numbox{display:flex;align-items:baseline;justify-content:center;gap:8px;background:#10130b;border:1px solid var(--line);border-radius:12px}
+.numbox input{width:128px;background:none;border:0;outline:0;text-align:right;font-size:50px;font-weight:800;font-variant-numeric:tabular-nums;padding:0}
+.numbox span{font-size:16px;color:var(--mute);font-weight:700;letter-spacing:.1em;width:30px}
+input[type=range]{width:100%;margin:12px 0 4px;accent-color:var(--blaze);height:30px}
+.chips{display:flex;gap:6px}
+.chips button{flex:1;height:42px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;font-weight:700;font-size:16px;color:var(--ink)}
+.chips button.on{background:var(--blaze);border-color:var(--blaze);color:#150c04}
+
+.windrow{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:center;margin-bottom:10px}
+.wside{display:flex;flex-direction:column;justify-content:center;min-width:0}
+#dial{width:200px;height:200px;touch-action:none;display:block}
+.wctl .numbox input{width:90px}
+.wnote{font-size:16px;color:var(--ink);line-height:1.25}
+.wnote em{font-style:normal;color:var(--blaze);font-weight:700}
+.calm{margin-top:12px;width:100%;height:40px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-weight:700;letter-spacing:.14em;font-size:13px;color:var(--moss)}
+
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:11px;letter-spacing:.14em;color:var(--mute);font-weight:700;text-align:right;padding:4px 4px 6px}
+th:first-child,td:first-child{text-align:left}
+td{padding:9px 4px;text-align:right;font-size:17px;border-top:1px solid var(--line)}
+td:first-child{font-weight:800}
+tr.sel td{background:rgba(255,107,26,.16);color:#fff}
+tr.zero td:first-child::after{content:" ●";color:var(--moss);font-size:11px}
+td.c{color:var(--moss);font-weight:700}
+.cond{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld label{display:block;font-size:11px;letter-spacing:.18em;color:var(--mute);font-weight:700;margin-bottom:3px}
+.fld input,.fld select{width:100%;height:46px;background:#10130b;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:18px;font-weight:600}
+.foot{font-size:12px;color:var(--mute);line-height:1.4;padding:4px 4px 0}
+
+#setup{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;display:none;padding-bottom:40px}
+#setup.open{display:block}
+.shead{display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 0 10px}
+.shead h1{margin:0;font-size:22px;letter-spacing:.16em}
+.doneb{background:var(--blaze);color:#150c04;border:0;border-radius:10px;height:44px;padding:0 20px;font-weight:800;letter-spacing:.12em}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sgrid .full{grid-column:1/-1}
+.acts{display:flex;gap:8px;margin-bottom:12px}
+.acts button{flex:1;height:42px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;font-weight:700;letter-spacing:.1em;font-size:13px}
+.acts button.del{color:#ff8e6b}
+.acts button:disabled{opacity:.35}
+.hint{font-size:12px;color:var(--mute);line-height:1.35;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#2f3623" stroke-width="2"/><path d="M4 12 Q24 8 36 30" stroke="#ff6b1a" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="30" r="3.2" fill="#ff6b1a"/><path d="M4 12h6" stroke="#a4bd5c" stroke-width="3" stroke-linecap="round"/></svg>
+      DROP
+    </div>
+    <button class="iconbtn" id="openSetup">SETUP</button>
+  </header>
+
+  <div class="pick">
+    <div><label>RIFLE</label><select id="selRifle"></select></div>
+    <div><label>LOAD</label><select id="selLoad"></select></div>
+  </div>
+
+  <section class="result">
+    <div class="rbox">
+      <div class="rgrid">
+        <div class="rcell"><div class="lab">ELEVATION</div><div class="dir" id="eDir">&nbsp;</div><div class="big"><span id="eVal">0.0</span><small id="eUnit">MOA</small></div><div class="clk" id="eClk">&nbsp;</div></div>
+        <div class="rcell"><div class="lab">WINDAGE</div><div class="dir" id="wDir">&nbsp;</div><div class="big"><span id="wVal">0.0</span><small id="wUnit">MOA</small></div><div class="clk" id="wClk">&nbsp;</div></div>
+      </div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>RANGE <span id="zeroTag"></span></h2>
+    <div class="stepper">
+      <button id="rMinus" aria-label="less">−</button>
+      <div class="numbox"><input id="range" type="number" inputmode="numeric" min="25" max="1200"><span>YD</span></div>
+      <button id="rPlus" aria-label="more">+</button>
+    </div>
+    <input type="range" id="rangeSlider" min="25" max="1000" step="5">
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="card">
+    <h2>WIND <span id="windHead"></span></h2>
+    <div class="windrow">
+      <svg id="dial" viewBox="0 0 220 220"></svg>
+      <div class="wside">
+        <div class="wnote" id="wnote"></div>
+        <button class="calm" id="calm">CALM</button>
+      </div>
+    </div>
+    <div class="wctl">
+      <div class="stepper">
+        <button id="wMinus" aria-label="less">−</button>
+        <div class="numbox"><input id="wind" type="number" inputmode="decimal" min="0" max="60"><span>MPH</span></div>
+        <button id="wPlus" aria-label="more">+</button>
+      </div>
+      <input type="range" id="windSlider" min="0" max="30" step="1">
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>DOPE CARD <span id="cardTag"></span></h2>
+    <table>
+      <thead><tr><th>YD</th><th id="thE">ELEV</th><th>CLICKS</th><th>WIND</th><th>FPS</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>CONDITIONS</h2>
+    <div class="cond">
+      <div class="fld"><label>TEMP °F</label><input id="temp" type="number" inputmode="decimal"></div>
+      <div class="fld"><label>ALTITUDE FT</label><input id="alt" type="number" inputmode="numeric"></div>
+    </div>
+    <div class="hint">Colder or higher air changes drop. Altitude uses a standard-atmosphere pressure.</div>
+  </section>
+
+  <div class="foot">Point-mass model, drag-curve corrected. Wind is full-value crosswind only (head/tail ignored). Always confirm dope with real hits at the range.</div>
+</div>
+
+<div id="setup">
+  <div class="wrap">
+    <div class="shead"><h1>SETUP</h1><button class="doneb" id="closeSetup">DONE</button></div>
+
+    <section class="card">
+      <h2>RIFLE &amp; SCOPE</h2>
+      <div class="acts"><button id="rNew">NEW</button><button id="rCopy">COPY</button><button id="rDel" class="del">DELETE</button></div>
+      <div class="sgrid">
+        <div class="fld full"><label>RIFLE NAME</label><input data-t="r" data-k="name" type="text"></div>
+        <div class="fld full"><label>SCOPE / NOTES</label><input data-t="r" data-k="scope" type="text"></div>
+        <div class="fld"><label>ZERO (YD)</label><input data-t="r" data-k="zero" data-n="1" type="number" inputmode="numeric"></div>
+        <div class="fld"><label>SIGHT HEIGHT (IN)</label><input data-t="r" data-k="sightH" data-n="1" type="number" inputmode="decimal" step="0.05"></div>
+        <div class="fld full"><label>TURRET CLICK VALUE</label>
+          <select data-t="r" data-k="click">
+            <option value="moa:0.25">¼ MOA per click</option>
+            <option value="moa:0.5">½ MOA per click</option>
+            <option value="moa:0.125">⅛ MOA per click</option>
+            <option value="mil:0.1">0.1 mil per click</option>
+            <option value="mil:0.05">0.05 mil per click</option>
+          </select></div>
+      </div>
+      <div class="hint">Sight height = center of scope to center of bore. Measure it for best results; Talley medium X-Bolt rings work out to about 1.67 in. Check your scope's click value in the manual.</div>
+    </section>
+
+    <section class="card">
+      <h2>LOAD / BULLET</h2>
+      <div class="acts"><button id="lNew">NEW</button><button id="lCopy">COPY</button><button id="lDel" class="del">DELETE</button></div>
+      <div class="sgrid">
+        <div class="fld full"><label>LOAD NAME</label><input data-t="l" data-k="name" type="text"></div>
+        <div class="fld"><label>BULLET (GR)</label><input data-t="l" data-k="wt" data-n="1" type="number" inputmode="decimal"></div>
+        <div class="fld"><label>VELOCITY (FPS)</label><input data-t="l" data-k="mv" data-n="1" type="number" inputmode="numeric"></div>
+        <div class="fld"><label>BC</label><input data-t="l" data-k="bc" data-n="1" type="number" inputmode="decimal" step="0.001"></div>
+        <div class="fld"><label>DRAG MODEL</label><select data-t="l" data-k="model"><option>G1</option><option>G7</option></select></div>
+      </div>
+      <div class="hint">Use the BC for the model it was published in (the box or maker site says G1 or G7). Box velocities are usually from a longer test barrel; a chronograph reading from your own barrel is best.</div>
+    </section>
+  </div>
+</div>
+
+<script>
+/* ---- ballistic engine: point-mass, G1 / G7 drag ---- */
+const G1=[[0,.2629],[.05,.2558],[.1,.2487],[.15,.2413],[.2,.2344],[.25,.2278],[.3,.2214],[.35,.2155],[.4,.2104],[.45,.2061],[.5,.2032],[.55,.202],[.6,.2034],[.7,.2165],[.725,.223],[.75,.2313],[.775,.2417],[.8,.2546],[.825,.2706],[.85,.2901],[.875,.3136],[.9,.3415],[.925,.3734],[.95,.4084],[.975,.4448],[1,.4805],[1.025,.5136],[1.05,.5427],[1.075,.5677],[1.1,.5883],[1.125,.6053],[1.15,.6191],[1.2,.6393],[1.25,.6518],[1.3,.6589],[1.35,.6621],[1.4,.6625],[1.45,.6607],[1.5,.6573],[1.55,.6528],[1.6,.6474],[1.65,.6413],[1.7,.6347],[1.75,.628],[1.8,.621],[1.85,.6141],[1.9,.6072],[1.95,.6003],[2,.5934],[2.05,.5867],[2.1,.5804],[2.15,.5743],[2.2,.5685],[2.25,.563],[2.3,.5577],[2.35,.5527],[2.4,.5481],[2.45,.5438],[2.5,.5397],[2.6,.5325],[2.7,.5264],[2.8,.5211],[2.9,.5168],[3,.5133],[3.1,.5105],[3.2,.5084],[3.3,.5067],[3.4,.5054],[3.5,.504],[3.6,.503],[3.7,.5022],[3.8,.5016],[3.9,.501],[4,.5006],[4.2,.4998],[4.4,.4995],[4.6,.4992],[4.8,.499],[5,.4988]];
+const G7=[[0,.1198],[.05,.1197],[.1,.1196],[.15,.1194],[.2,.1193],[.25,.1194],[.3,.1194],[.35,.1194],[.4,.1193],[.45,.1193],[.5,.1194],[.55,.1193],[.6,.1194],[.65,.1197],[.7,.1202],[.725,.1207],[.75,.1215],[.775,.1226],[.8,.1242],[.825,.1266],[.85,.1306],[.875,.1368],[.9,.1464],[.925,.166],[.95,.2054],[.975,.2993],[1,.3803],[1.025,.4015],[1.05,.4043],[1.075,.4034],[1.1,.4014],[1.125,.3987],[1.15,.3955],[1.2,.3884],[1.25,.381],[1.3,.3732],[1.35,.3657],[1.4,.358],[1.5,.344],[1.55,.3376],[1.6,.3315],[1.65,.326],[1.7,.3209],[1.75,.316],[1.8,.3117],[1.85,.3078],[1.9,.3042],[1.95,.301],[2,.298],[2.05,.2951],[2.1,.2922],[2.15,.2892],[2.2,.2864],[2.25,.2835],[2.3,.2807],[2.35,.2779],[2.4,.2752],[2.45,.2725],[2.5,.2697],[2.55,.267],[2.6,.2643],[2.65,.2615],[2.7,.2588],[2.75,.2561],[2.8,.2533],[2.85,.2506],[2.9,.2479],[2.95,.2451],[3,.2424],[3.1,.2368],[3.2,.2313],[3.3,.2258],[3.4,.2205],[3.5,.2154],[3.6,.2106],[3.7,.206],[3.8,.2017],[3.9,.1975],[4,.1935]];
+function cdAt(tbl,m){
+  if(m<=tbl[0][0])return tbl[0][1];
+  for(let i=1;i<tbl.length;i++){
+    if(m<=tbl[i][0]){const a=tbl[i-1],b=tbl[i];return a[1]+(b[1]-a[1])*(m-a[0])/(b[0]-a[0]);}
+  }
+  return tbl[tbl.length-1][1];
+}
+/* tF = deg F, altFt = altitude ft (standard-atmosphere pressure) */
+function atmosphere(tF,altFt){
+  const R=tF+459.67;
+  const P=29.92*Math.pow(1-6.8753e-6*altFt,5.2559);
+  return {rho:(P/29.92)*(518.67/R),sos:49.0223*Math.sqrt(R)};
+}
+/* fly one shot; returns samples[yd] = {y (ft rel. line of sight), t (s), v (fps)} */
+function fly(L,A,angle,sightFt,maxYd){
+  const tbl=L.model==='G7'?G7:G1;
+  const k0=2.0856e-4*A.rho/L.bc;
+  let x=0,y=-sightFt,vx=L.mv*Math.cos(angle),vy=L.mv*Math.sin(angle),t=0;
+  const out=[{y:y,t:0,v:L.mv}];
+  const dt=0.0005;let next=1;
+  const acc=(ux,uy)=>{const v=Math.hypot(ux,uy);const k=k0*cdAt(tbl,v/A.sos)*v;return [-k*ux,-k*uy-32.174];};
+  while(next<=maxYd){
+    const a1=acc(vx,vy);
+    const mx=vx+a1[0]*dt/2,my=vy+a1[1]*dt/2;
+    const a2=acc(mx,my);
+    const nvx=vx+a2[0]*dt,nvy=vy+a2[1]*dt;
+    const nx=x+mx*dt,ny=y+my*dt;
+    while(next<=maxYd&&nx>=next*3){
+      const f=(next*3-x)/(nx-x);
+      out.push({y:y+(ny-y)*f,t:t+dt*f,v:Math.hypot(vx+(nvx-vx)*f,vy+(nvy-vy)*f)});
+      next++;
+    }
+    x=nx;y=ny;vx=nvx;vy=nvy;t+=dt;
+    if(Math.hypot(vx,vy)<350)break;
+  }
+  return out;
+}
+function solveTrajectory(L,A,sightIn,zeroYd,maxYd){
+  const h=sightIn/12;
+  let lo=-0.01,hi=0.08;
+  for(let i=0;i<42;i++){
+    const mid=(lo+hi)/2;
+    const s=fly(L,A,mid,h,zeroYd);
+    const yz=s.length>zeroYd?s[zeroYd].y:-99;
+    if(yz>0)hi=mid;else lo=mid;
+  }
+  return fly(L,A,(lo+hi)/2,h,maxYd);
+}
+function energy(wt,v){return wt*v*v/450240;}
+
+
+/* ---------------- app ---------------- */
+const DEF={
+  rifles:[{id:'r1',name:'Browning X-Bolt Hunter .308',scope:'Meopta Optika6 3-18×50 RD SFP',zero:100,sightH:1.67,clickU:'moa',clickV:0.25}],
+  loads:[{id:'l1',name:'Barnes VOR-TX 130gr TTSX BT',wt:130,bc:0.350,model:'G1',mv:3125}],
+  rifleId:'r1',loadId:'l1',range:300,windDeg:270,windMph:5,temp:60,alt:0
+};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const $=s=>document.querySelector(s);
+function loadState(){
+  try{const j=JSON.parse(localStorage.getItem('drop.v1'));if(j&&j.rifles&&j.rifles.length&&j.loads&&j.loads.length)return Object.assign(clone(DEF),j);}catch(e){}
+  return clone(DEF);
+}
+let S=loadState();
+function save(){try{localStorage.setItem('drop.v1',JSON.stringify(S));}catch(e){}}
+const rifle=()=>S.rifles.find(r=>r.id===S.rifleId)||S.rifles[0];
+const load=()=>S.loads.find(l=>l.id===S.loadId)||S.loads[0];
+const uid=p=>p+Math.random().toString(36).slice(2,8);
+const MOA=1.047198; // inches per MOA at 100 yd
+
+let cache={key:'',sam:null};
+function samples(){
+  const r=rifle(),l=load();
+  const key=[l.wt,l.bc,l.model,l.mv,r.sightH,r.zero,S.temp,S.alt].join('|');
+  if(cache.key!==key){
+    cache={key,sam:solveTrajectory({wt:l.wt,bc:l.bc,model:l.model,mv:l.mv},atmosphere(S.temp,S.alt),r.sightH,r.zero,1200)};
+  }
+  return cache.sam;
+}
+/* everything for one range */
+function dope(yd){
+  const sam=samples(),r=rifle(),l=load();
+  const s=sam[Math.round(yd)];
+  if(!s)return null;
+  const dropIn=s.y*12;                       // inches rel. line of sight (neg = below)
+  const unitPer100=r.clickU==='mil'?3.6:MOA; // inches per unit at 100 yd
+  const elev=-dropIn/(unitPer100*yd/100);    // + = dial up
+  const cross=S.windMph*1.466667*Math.sin(S.windDeg*Math.PI/180); // ft/s, + = from right
+  const driftIn=-cross*(s.t-yd*3/l.mv)*12;   // + = bullet pushed right
+  const wind=-driftIn/(unitPer100*yd/100);   // + = dial right (into the wind)
+  return {yd,dropIn,driftIn,elev,wind,v:s.v,t:s.t,e:energy(l.wt,s.v),unitPer100};
+}
+function fmt(x,d){return x.toFixed(d);}
+function clicksOf(val){const r=rifle();return Math.round(Math.abs(val)/r.clickV);}
+function plural(n){return n===1?'click':'clicks';}
+
+function render(){
+  const r=rifle(),l=load();
+  // selectors
+  fillSel($('#selRifle'),S.rifles,S.rifleId);fillSel($('#selLoad'),S.loads,S.loadId);
+  const unit=r.clickU==='mil'?'MIL':'MOA';
+  $('#eUnit').textContent=unit;$('#wUnit').textContent=unit;$('#thE').textContent='ELEV '+unit;
+  $('#zeroTag').textContent=r.zero+' YD ZERO';
+  // inputs (don't clobber while typing)
+  setVal('#range',S.range);setVal('#wind',S.windMph);setVal('#temp',S.temp);setVal('#alt',S.alt);
+  $('#rangeSlider').value=Math.min(1000,S.range);$('#windSlider').value=Math.min(30,S.windMph);
+  document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',+b.dataset.y===S.range));
+  // result
+  const d=dope(S.range);
+  if(!d){$('#eVal').textContent='—';$('#wVal').textContent='—';$('#meta').textContent='Out of range for this load';}
+  else{
+    const ec=clicksOf(d.elev),wc=clicksOf(d.wind);
+    $('#eDir').textContent=ec===0?'ON ZERO':(d.elev>0?'▲ UP':'▼ DOWN');
+    $('#eVal').textContent=fmt(Math.abs(d.elev),unit==='MIL'?2:1);
+    $('#eClk').textContent=ec+' '+plural(ec);
+    $('#wDir').textContent=wc===0?'NO WIND':(d.wind>0?'RIGHT ▶':'◀ LEFT');
+    $('#wVal').textContent=fmt(Math.abs(d.wind),unit==='MIL'?2:1);
+    $('#wClk').textContent=wc+' '+plural(wc);
+    $('#meta').innerHTML=
+      `<span><b>DROP</b>${fmt(Math.abs(d.dropIn),1)}″ ${d.dropIn<0?'low':'high'}</span>`+
+      `<span><b>DRIFT</b>${fmt(Math.abs(d.driftIn),1)}″</span>`+
+      `<span><b>VEL</b>${Math.round(d.v)} fps</span>`+
+      `<span><b>ENERGY</b>${Math.round(d.e)} ft·lb</span>`+
+      `<span><b>TOF</b>${fmt(d.t,2)} s</span>`;
+  }
+  renderWind();renderTable();
+}
+function fillSel(sel,arr,cur){
+  const sig=arr.map(a=>a.id+a.name).join('|')+cur;
+  if(sel.dataset.sig===sig)return;
+  sel.dataset.sig=sig;
+  sel.innerHTML=arr.map(a=>`<option value="${a.id}" ${a.id===cur?'selected':''}>${esc(a.name)}</option>`).join('');
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function setVal(sel,v){const el=$(sel);if(document.activeElement!==el)el.value=v;}
+function clockText(deg){
+  let h=deg/30;if(h===0)h=12;
+  const whole=Math.floor(h),half=h-whole>0;
+  return half?whole+':30':String(whole);
+}
+function renderWind(){
+  const cross=S.windMph*Math.sin(S.windDeg*Math.PI/180);
+  const head=S.windMph*Math.cos(S.windDeg*Math.PI/180);
+  $('#windHead').textContent=S.windMph>0?`FROM ${clockText(S.windDeg)} O'CLOCK`:'CALM';
+  let t;
+  if(S.windMph===0)t='No wind';
+  else if(Math.abs(cross)<0.05)t=`<em>${fmt(Math.abs(head),0)} mph ${head>0?'head':'tail'}wind</em>, no drift`;
+  else t=`<em>${fmt(Math.abs(cross),1)} mph</em> crosswind pushes the bullet <em>${cross>0?'LEFT':'RIGHT'}</em>`;
+  $('#wnote').innerHTML=t;
+  drawDial();
+}
+function renderTable(){
+  const r=rifle(),unit=r.clickU==='mil'?2:1;
+  const ys=[];for(let y=50;y<=800;y+=50)ys.push(y);
+  if(!ys.includes(S.range))ys.push(S.range);
+  ys.sort((a,b)=>a-b);
+  $('#cardTag').textContent=S.windMph>0?`${S.windMph} MPH @ ${clockText(S.windDeg)}`:'NO WIND';
+  $('#tbody').innerHTML=ys.map(y=>{
+    const d=dope(y);if(!d)return '';
+    const ec=clicksOf(d.elev),wc=clicksOf(d.wind);
+    const e=(d.elev>=0?'+':'−')+fmt(Math.abs(d.elev),unit);
+    const w=wc===0?'–':(d.wind>0?'R ':'L ')+fmt(Math.abs(d.wind),unit);
+    return `<tr class="${y===S.range?'sel':''}${y===r.zero?' zero':''}" data-y="${y}"><td>${y}</td><td>${e}</td><td class="c">${ec}</td><td>${w}</td><td>${Math.round(d.v)}</td></tr>`;
+  }).join('');
+}
+
+/* wind dial */
+const NS='http://www.w3.org/2000/svg';
+function polar(r,deg){const a=deg*Math.PI/180;return [110+r*Math.sin(a),110-r*Math.cos(a)];}
+function drawDial(){
+  const el=$('#dial');let h='';
+  h+=`<circle cx="110" cy="110" r="76" fill="#10130b" stroke="#2f3623" stroke-width="2"/>`;
+  h+=`<circle cx="110" cy="110" r="46" fill="none" stroke="#232a19" stroke-width="1.5"/>`;
+  for(let a=0;a<360;a+=15){
+    const maj=a%30===0;
+    const p1=polar(maj?66:70,a),p2=polar(76,a);
+    h+=`<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="${maj?'#566040':'#323a25'}" stroke-width="${maj?2:1.4}"/>`;
+  }
+  for(let hr=1;hr<=12;hr++){
+    const a=hr*30,p=polar(94,a),on=(S.windDeg%360)===(a%360);
+    h+=`<circle cx="${p[0]}" cy="${p[1]}" r="15" fill="${on?'#ff6b1a':'#1a1e13'}" stroke="${on?'#ff6b1a':'#2f3623'}" stroke-width="1.5"/>`;
+    h+=`<text x="${p[0]}" y="${p[1]+6}" text-anchor="middle" font-size="16" font-weight="800" fill="${on?'#150c04':'#c9c4ac'}" font-family="inherit">${hr}</text>`;
+  }
+  // target marker + shooter
+  h+=`<text x="110" y="62" text-anchor="middle" font-size="10" letter-spacing="2" fill="#8e937b" font-weight="700" font-family="inherit">TARGET</text>`;
+  h+=`<path d="M110 70 l-5 7 h10z" fill="#a4bd5c"/>`;
+  h+=`<circle cx="110" cy="124" r="7" fill="#a4bd5c"/><path d="M110 112 l0 -8" stroke="#a4bd5c" stroke-width="3" stroke-linecap="round"/>`;
+  // wind arrow (from clock position toward the shooter)
+  if(S.windMph>0){
+    const len=Math.min(1,.45+S.windMph/30*.55);
+    const s=polar(64,S.windDeg),e=polar(64-44*len-4,S.windDeg);
+    const dx=e[0]-s[0],dy=e[1]-s[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+    const hx=e[0]-ux*0,hy=e[1]-uy*0;
+    h+=`<line x1="${s[0]}" y1="${s[1]}" x2="${e[0]-ux*6}" y2="${e[1]-uy*6}" stroke="#ff6b1a" stroke-width="5" stroke-linecap="round"/>`;
+    h+=`<path d="M${hx} ${hy} l${-ux*13-uy*8} ${-uy*13+ux*8} l${uy*16} ${-ux*16}z" fill="#ff6b1a"/>`;
+  }
+  el.innerHTML=h;
+}
+(function dialInput(){
+  const el=$('#dial');let down=false;
+  function set(ev){
+    const rc=el.getBoundingClientRect();
+    const x=(ev.clientX-rc.left)/rc.width*220-110,y=(ev.clientY-rc.top)/rc.height*220-110;
+    if(Math.hypot(x,y)<14)return;
+    let deg=Math.atan2(x,-y)*180/Math.PI;if(deg<0)deg+=360;
+    deg=Math.round(deg/15)*15%360;
+    if(deg!==S.windDeg){S.windDeg=deg;save();render();}
+  }
+  el.addEventListener('pointerdown',e=>{down=true;el.setPointerCapture(e.pointerId);set(e);});
+  el.addEventListener('pointermove',e=>{if(down)set(e);});
+  el.addEventListener('pointerup',()=>{down=false;});
+  el.addEventListener('pointercancel',()=>{down=false;});
+})();
+
+/* controls */
+function setRange(v){v=Math.round(+v);if(!(v>=25))v=25;if(v>1200)v=1200;S.range=v;save();render();}
+function setWind(v){v=Math.round(+v*10)/10;if(!(v>=0))v=0;if(v>60)v=60;S.windMph=v;save();render();}
+$('#rMinus').onclick=()=>setRange(S.range-25);
+$('#rPlus').onclick=()=>setRange(S.range+25);
+$('#range').oninput=e=>{const v=+e.target.value;if(v>=25&&v<=1200){S.range=Math.round(v);save();renderLite();}};
+$('#range').onchange=e=>setRange(e.target.value);
+$('#rangeSlider').oninput=e=>setRange(e.target.value);
+$('#wMinus').onclick=()=>setWind(S.windMph-1);
+$('#wPlus').onclick=()=>setWind(S.windMph+1);
+$('#wind').oninput=e=>{const v=+e.target.value;if(v>=0&&v<=60){S.windMph=v;save();renderLite();}};
+$('#wind').onchange=e=>setWind(e.target.value);
+$('#windSlider').oninput=e=>setWind(e.target.value);
+$('#calm').onclick=()=>setWind(0);
+$('#temp').onchange=e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){S.temp=Math.max(-40,Math.min(130,v));save();}render();};
+$('#alt').onchange=e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){S.alt=Math.max(-500,Math.min(15000,v));save();}render();};
+function renderLite(){render();}
+$('#tbody').onclick=e=>{const tr=e.target.closest('tr');if(tr)setRange(tr.dataset.y);};
+$('#selRifle').onchange=e=>{S.rifleId=e.target.value;save();render();};
+$('#selLoad').onchange=e=>{S.loadId=e.target.value;save();render();};
+(function chips(){
+  $('#chips').innerHTML=[100,200,300,400,500,600].map(y=>`<button data-y="${y}">${y}</button>`).join('');
+  $('#chips').onclick=e=>{const b=e.target.closest('button');if(b)setRange(b.dataset.y);};
+})();
+
+/* setup sheet */
+function fillSetup(){
+  const r=rifle(),l=load();
+  document.querySelectorAll('#setup [data-t]').forEach(el=>{
+    const o=el.dataset.t==='r'?r:l,k=el.dataset.k;
+    if(k==='click')el.value=r.clickU+':'+r.clickV;
+    else if(document.activeElement!==el)el.value=o[k];
+  });
+  $('#rDel').disabled=S.rifles.length<2;$('#lDel').disabled=S.loads.length<2;
+}
+document.querySelectorAll('#setup [data-t]').forEach(el=>{
+  const h=()=>{
+    const o=el.dataset.t==='r'?rifle():load(),k=el.dataset.k;
+    if(k==='click'){const p=el.value.split(':');o.clickU=p[0];o.clickV=+p[1];}
+    else if(el.dataset.n){const v=parseFloat(el.value);if(!(v>0))return;o[k]=v;}
+    else o[k]=el.value;
+    save();render();
+  };
+  el.addEventListener('input',h);el.addEventListener('change',h);
+});
+$('#openSetup').onclick=()=>{fillSetup();$('#setup').classList.add('open');};
+$('#closeSetup').onclick=()=>{$('#setup').classList.remove('open');render();};
+function addProfile(kind,copy){
+  const arr=kind==='r'?S.rifles:S.loads,cur=kind==='r'?rifle():load();
+  const base=copy?clone(cur):(kind==='r'?{name:'New rifle',scope:'',zero:100,sightH:1.67,clickU:'moa',clickV:0.25}:{name:'New load',wt:150,bc:0.400,model:'G1',mv:2800});
+  base.id=uid(kind);if(copy)base.name+=' copy';
+  arr.push(base);
+  if(kind==='r')S.rifleId=base.id;else S.loadId=base.id;
+  save();render();fillSetup();
+}
+function delProfile(kind){
+  const arr=kind==='r'?S.rifles:S.loads;if(arr.length<2)return;
+  const cur=kind==='r'?S.rifleId:S.loadId;
+  if(!confirm('Delete this '+(kind==='r'?'rifle':'load')+'?'))return;
+  arr.splice(arr.findIndex(a=>a.id===cur),1);
+  if(kind==='r')S.rifleId=arr[0].id;else S.loadId=arr[0].id;
+  save();render();fillSetup();
+}
+$('#rNew').onclick=()=>addProfile('r',false);$('#rCopy').onclick=()=>addProfile('r',true);$('#rDel').onclick=()=>delProfile('r');
+$('#lNew').onclick=()=>addProfile('l',false);$('#lCopy').onclick=()=>addProfile('l',true);$('#lDel').onclick=()=>delProfile('l');
+// switching profile from the main screen should also refresh the sheet if open
+['#selRifle','#selLoad'].forEach(s=>$(s).addEventListener('change',fillSetup));
+
+render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
+</script>
+</body>
+</html>
