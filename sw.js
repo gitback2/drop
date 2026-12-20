@@ -1,6 +1,6 @@
 // Bump CACHE when you change any file, then fully close and reopen the app to update.
-const CACHE='drop-v9';
-const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='drop-v14';
+const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-v9-192.png','./icon-v9-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));
 });
@@ -9,9 +9,13 @@ self.addEventListener('activate',e=>{
 });
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
+  const url=new URL(e.request.url);
+  // weather API: always straight to network (the app keeps its own last-good copy)
+  if(url.origin!==location.origin)return;
   e.respondWith(
     caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{
-      const cp=res.clone();caches.open(CACHE).then(c=>c.put(e.request,cp));return res;
+      if(res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(e.request,cp));}
+      return res;
     }).catch(()=>caches.match('./index.html')))
   );
 });

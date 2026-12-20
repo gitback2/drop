@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-v9-192.png">
+<link rel="apple-touch-icon" href="icon-v9-192.png">
 <title>Drop</title>
 <style>
 :root{
@@ -17,18 +17,19 @@
   --cond:"Roboto Condensed","Barlow Condensed","Arial Narrow",sans-serif-condensed,system-ui,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:dark}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--cond);-webkit-text-size-adjust:100%}
 body{
   min-height:100dvh;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' fill='none' stroke='%231e2416' stroke-width='1.2'%3E%3Cellipse cx='330' cy='90' rx='30' ry='20'/%3E%3Cellipse cx='330' cy='90' rx='62' ry='42'/%3E%3Cellipse cx='330' cy='90' rx='98' ry='66'/%3E%3Cellipse cx='330' cy='90' rx='140' ry='92'/%3E%3Cellipse cx='60' cy='330' rx='34' ry='24'/%3E%3Cellipse cx='60' cy='330' rx='70' ry='48'/%3E%3Cellipse cx='60' cy='330' rx='112' ry='74'/%3E%3Cellipse cx='60' cy='330' rx='160' ry='104'/%3E%3C/svg%3E");
   background-attachment:fixed;
-  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));
 }
 .wrap{max-width:520px;margin:0 auto;padding:0 14px}
-button,select,input{font:inherit;color:inherit}
+button,select,input,textarea{font:inherit;color:inherit}
 header{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 0 8px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:26px;letter-spacing:.14em}
-.brand svg{width:34px;height:34px}
+.logo{width:42px;height:42px;border-radius:10px;display:block}
 .iconbtn{background:var(--panel);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 14px;letter-spacing:.12em;font-weight:700;font-size:14px;color:var(--moss)}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
 .pick label{display:block;font-size:11px;letter-spacing:.2em;color:var(--mute);font-weight:700}
@@ -44,6 +45,8 @@ header{display:flex;align-items:center;justify-content:space-between;padding:cal
 .big{font-size:54px;line-height:.95;font-weight:800;font-variant-numeric:tabular-nums}
 .big small{font-size:16px;color:var(--mute);margin-left:5px;letter-spacing:.08em}
 .clk{font-size:20px;font-weight:700;color:var(--moss);margin-top:3px;font-variant-numeric:tabular-nums}
+.inch{font-size:24px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.inch small{font-size:11px;letter-spacing:.16em;color:var(--mute);margin-left:6px;font-weight:700}
 .meta{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 14px;border-top:1px solid var(--line);background:#161a10;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
 .meta b{color:var(--mute);font-weight:600;font-size:12px;letter-spacing:.12em;margin-right:4px}
 
@@ -76,14 +79,15 @@ td{padding:9px 4px;text-align:right;font-size:17px;border-top:1px solid var(--li
 td:first-child{font-weight:800}
 tr.sel td{background:rgba(255,107,26,.16);color:#fff}
 tr.zero td:first-child::after{content:" ●";color:var(--moss);font-size:11px}
+td.in{font-weight:700;color:#fff}
 td.c{color:var(--moss);font-weight:700}
 .cond{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fld label{display:block;font-size:11px;letter-spacing:.18em;color:var(--mute);font-weight:700;margin-bottom:3px}
 .fld input,.fld select{width:100%;height:46px;background:#10130b;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:18px;font-weight:600}
 .foot{font-size:12px;color:var(--mute);line-height:1.4;padding:4px 4px 0}
 
-#setup{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;display:none;padding-bottom:40px}
-#setup.open{display:block}
+#setup,#entry{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;display:none;padding-bottom:40px}
+#setup.open,#entry.open{display:block}
 .shead{display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 0 10px}
 .shead h1{margin:0;font-size:22px;letter-spacing:.16em}
 .doneb{background:var(--blaze);color:#150c04;border:0;border-radius:10px;height:44px;padding:0 20px;font-weight:800;letter-spacing:.12em}
@@ -94,13 +98,51 @@ td.c{color:var(--moss);font-weight:700}
 .acts button.del{color:#ff8e6b}
 .acts button:disabled{opacity:.35}
 .hint{font-size:12px;color:var(--mute);line-height:1.35;margin-top:6px}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:1fr 1fr;background:#0d1009;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{height:60px;background:none;border:0;font-weight:800;letter-spacing:.22em;color:var(--mute);font-size:15px}
+.tabs button.on{color:var(--blaze);box-shadow:inset 0 3px 0 var(--blaze)}
+.fld textarea{width:100%;min-height:96px;background:#10130b;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px;resize:vertical}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:700;font-size:15px}
+.stat b{color:var(--blaze);margin-right:6px;font-size:17px}
+.logcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.logcard:active{background:var(--panel2)}
+.l1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.l1 b{font-size:21px;letter-spacing:.02em}
+.l1 span{color:var(--moss);font-weight:700;font-size:14px;white-space:nowrap}
+.l2{font-size:19px;font-weight:700;margin-top:4px;color:var(--ink)}
+.l3{font-size:14px;color:var(--mute);margin-top:4px;line-height:1.3}
+.empty{padding:34px 10px;text-align:center;color:var(--mute);font-size:17px;line-height:1.4}
+
+.tabs{grid-template-columns:1fr 1fr 1fr}
+.locTag{font-size:12px;letter-spacing:.14em;color:var(--moss);font-weight:700;text-align:right;max-width:55%}
+.cwtop{padding:10px 10px 12px}
+#cwSvg{width:100%;max-width:340px;display:block;margin:0 auto;overflow:visible}
+.cwcap{text-align:center;font-size:12px;letter-spacing:.16em;color:var(--mute);font-weight:700;margin-top:6px}
+.cwgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.cwgrid .card{margin:0}
+.cwgrid .wide{grid-column:1/-1}
+.v2{font-size:30px;font-weight:800;line-height:1.1;margin-top:3px}
+.v2 small{font-size:14px;color:var(--mute);font-weight:700;letter-spacing:.08em}
+.sub2{font-size:15px;color:var(--mute);margin-top:4px;line-height:1.25}
+.bigbtn{width:100%;height:62px;border-radius:14px;background:var(--blaze);color:#150c04;font-weight:800;letter-spacing:.16em;font-size:19px;border:0;margin:0 0 12px}
+.bigbtn:disabled{opacity:.35}
+.bigbtn:active:not(:disabled){filter:brightness(.9)}
+.hourly{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.hourly::-webkit-scrollbar{display:none}
+.hr{flex:0 0 54px;text-align:center;font-size:13px;color:var(--mute);font-weight:700}
+.hr svg{width:30px;height:30px;display:block;margin:4px auto}
+.hr b{display:block;color:var(--ink);font-size:18px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--moss);color:#12150e;font-weight:800;letter-spacing:.06em;padding:12px 18px;border-radius:12px;z-index:30;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap}
+#toast.on{opacity:1}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="viewDope">
   <header>
     <div class="brand">
-      <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#2f3623" stroke-width="2"/><path d="M4 12 Q24 8 36 30" stroke="#ff6b1a" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="30" r="3.2" fill="#ff6b1a"/><path d="M4 12h6" stroke="#a4bd5c" stroke-width="3" stroke-linecap="round"/></svg>
+      <img src="icon-v9-192.png" alt="" class="logo">
       DROP
     </div>
     <button class="iconbtn" id="openSetup">SETUP</button>
@@ -114,8 +156,8 @@ td.c{color:var(--moss);font-weight:700}
   <section class="result">
     <div class="rbox">
       <div class="rgrid">
-        <div class="rcell"><div class="lab">ELEVATION</div><div class="dir" id="eDir">&nbsp;</div><div class="big"><span id="eVal">0.0</span><small id="eUnit">MOA</small></div><div class="clk" id="eClk">&nbsp;</div></div>
-        <div class="rcell"><div class="lab">WINDAGE</div><div class="dir" id="wDir">&nbsp;</div><div class="big"><span id="wVal">0.0</span><small id="wUnit">MOA</small></div><div class="clk" id="wClk">&nbsp;</div></div>
+        <div class="rcell"><div class="lab">ELEVATION</div><div class="dir" id="eDir">&nbsp;</div><div class="big"><span id="eVal">0.0</span><small id="eUnit">MOA</small></div><div class="clk" id="eClk">&nbsp;</div><div class="inch" id="eIn">&nbsp;</div></div>
+        <div class="rcell"><div class="lab">WINDAGE</div><div class="dir" id="wDir">&nbsp;</div><div class="big"><span id="wVal">0.0</span><small id="wUnit">MOA</small></div><div class="clk" id="wClk">&nbsp;</div><div class="inch" id="wIn">&nbsp;</div></div>
       </div>
       <div class="meta" id="meta"></div>
     </div>
@@ -154,7 +196,7 @@ td.c{color:var(--moss);font-weight:700}
   <section class="card">
     <h2>DOPE CARD <span id="cardTag"></span></h2>
     <table>
-      <thead><tr><th>YD</th><th id="thE">ELEV</th><th>CLICKS</th><th>WIND</th><th>FPS</th></tr></thead>
+      <thead><tr><th>YD</th><th>DROP″</th><th id="thE">ELEV</th><th>CLICKS</th><th>WIND</th></tr></thead>
       <tbody id="tbody"></tbody>
     </table>
   </section>
@@ -169,6 +211,80 @@ td.c{color:var(--moss);font-weight:700}
   </section>
 
   <div class="foot">Point-mass model, drag-curve corrected. Wind is full-value crosswind only (head/tail ignored). Always confirm dope with real hits at the range.</div>
+</div>
+
+<div class="wrap" id="viewLog" hidden>
+  <header>
+    <div class="brand"><img src="icon-v9-192.png" alt="" class="logo">LOG</div>
+    <button class="iconbtn" id="newHarvest">+ NEW</button>
+  </header>
+  <div class="stats" id="logStats"></div>
+  <div id="logList"></div>
+  <div class="acts" style="margin-top:14px"><button id="logExport">EXPORT BACKUP</button><button id="logImport">IMPORT</button></div>
+  <input type="file" id="logFile" accept="application/json,.json" hidden>
+  <div class="foot">Saved on this phone only. Export a backup now and then: clearing the browser's site data or removing the app erases the log.</div>
+</div>
+
+<div class="wrap" id="viewWind" hidden>
+  <header>
+    <div class="brand"><img src="icon-v9-192.png" alt="" class="logo">WIND</div>
+    <div class="locTag" id="cwLoc">LOCATING…</div>
+  </header>
+  <section class="card cwtop">
+    <svg id="cwSvg" viewBox="-200 -200 400 400" role="img" aria-label="Compass with wind arrow">
+      <g id="cwDial">
+        <circle r="180" fill="#10130b" stroke="#2f3623" stroke-width="3"/>
+        <circle r="128" fill="none" stroke="#2f3623" stroke-width="1.5"/>
+        <circle r="64" fill="none" stroke="#2f3623" stroke-dasharray="2 5"/>
+        <g id="cwTicks"></g>
+        <g id="cwWind" style="display:none">
+          <line x1="0" y1="-128" x2="0" y2="128" stroke="#ff6b1a" stroke-opacity=".28" stroke-width="2" stroke-dasharray="3 5"/>
+          <polygon points="-9,-122 9,-122 9,-52 26,-52 0,-14 -26,-52 -9,-52" fill="#ff6b1a" stroke="#12150e" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="0" cy="-180" r="7" fill="#ff6b1a" stroke="#12150e" stroke-width="2"/>
+        </g>
+      </g>
+      <polygon points="-11,-200 11,-200 0,-180" fill="#a4bd5c"/>
+      <text id="cwSpd" x="0" y="22" text-anchor="middle" font-size="54" font-weight="800" fill="#ece6cf" font-family="inherit">--</text>
+      <text x="0" y="46" text-anchor="middle" font-size="15" letter-spacing="3" fill="#8e937b" font-weight="700" font-family="inherit">MPH</text>
+      <text id="cwBft" x="0" y="80" text-anchor="middle" font-size="16" fill="#a4bd5c" font-weight="700" font-family="inherit"></text>
+    </svg>
+    <div class="cwcap">HOLD PHONE FLAT · TOP EDGE TOWARD TARGET</div>
+  </section>
+  <button class="bigbtn" id="cwUse" disabled>USE IN DOPE</button>
+  <button class="calm" id="cwEnable" style="display:none;margin:-4px 0 12px">ENABLE COMPASS</button>
+  <div class="cwgrid">
+    <div class="card"><div class="lab">WIND FROM</div><div class="v2" id="cwFrom">--</div><div class="sub2" id="cwFromDeg"></div></div>
+    <div class="card"><div class="lab">GUSTS</div><div class="v2" id="cwGust">--</div><div class="sub2" id="cwGustU"></div></div>
+    <div class="card wide"><div class="lab">RELATIVE TO YOUR TARGET</div><div class="v2" id="cwRel">--</div><div class="sub2" id="cwRelSub">Turn on the compass to see this</div></div>
+  </div>
+  <section class="card"><h2>NEXT 12 HOURS</h2><div class="hourly" id="cwHourly"></div></section>
+  <div class="foot" id="cwStatus"></div>
+  <div class="foot">Forecast wind is measured about 33 ft up and is usually stronger than what the bullet sees near the ground. Treat it as a starting point and adjust the speed on the Dope tab if conditions feel different.</div>
+</div>
+
+<div id="toast"></div>
+
+<nav class="tabs"><button id="tabDope" class="on">DOPE</button><button id="tabWind">WIND</button><button id="tabLog">LOG</button></nav>
+
+<div id="entry">
+  <div class="wrap">
+    <div class="shead"><h1 id="entryTitle">NEW HARVEST</h1><button class="doneb" id="entrySave">SAVE</button></div>
+    <section class="card">
+      <div class="sgrid">
+        <div class="fld"><label>DATE</label><input id="hDate" type="date"></div>
+        <div class="fld"><label>SPECIES</label><input id="hSpecies" type="text" list="spList" placeholder="Whitetail deer" autocomplete="off"></div>
+        <div class="fld"><label>SEX</label><select id="hSex"><option value="">—</option><option>Male</option><option>Female</option></select></div>
+        <div class="fld"><label>ANTLER POINTS</label><input id="hPts" type="number" inputmode="numeric" min="0" max="40"></div>
+        <div class="fld"><label>RANGE (YD)</label><input id="hRange" type="number" inputmode="numeric"></div>
+        <div class="fld"><label>LOCATION / STAND</label><input id="hLoc" type="text"></div>
+        <div class="fld full"><label>CONDITIONS</label><input id="hCond" type="text"></div>
+        <div class="fld full"><label>RIFLE &amp; LOAD</label><input id="hSetup" type="text"></div>
+        <div class="fld full"><label>NOTES</label><textarea id="hNotes"></textarea></div>
+      </div>
+      <datalist id="spList"><option value="Whitetail deer"><option value="Hog"><option value="Turkey"><option value="Axis deer"><option value="Elk"><option value="Squirrel"><option value="Duck"></datalist>
+      <div class="acts" style="margin:14px 0 0"><button id="entryCancel">CANCEL</button><button id="entryDel" class="del">DELETE</button></div>
+    </section>
+  </div>
 </div>
 
 <div id="setup">
@@ -307,6 +423,8 @@ function dope(yd){
   return {yd,dropIn,driftIn,elev,wind,v:s.v,t:s.t,e:energy(l.wt,s.v),unitPer100};
 }
 function fmt(x,d){return x.toFixed(d);}
+function sgn(x){return Math.abs(x)<0.05?'':(x<0?'−':'+');}
+function fmtIn(x){x=Math.abs(x);return x<100?x.toFixed(1):x.toFixed(0);}
 function clicksOf(val){const r=rifle();return Math.round(Math.abs(val)/r.clickV);}
 function plural(n){return n===1?'click':'clicks';}
 
@@ -332,9 +450,9 @@ function render(){
     $('#wDir').textContent=wc===0?'NO WIND':(d.wind>0?'RIGHT ▶':'◀ LEFT');
     $('#wVal').textContent=fmt(Math.abs(d.wind),unit==='MIL'?2:1);
     $('#wClk').textContent=wc+' '+plural(wc);
+    $('#eIn').innerHTML=sgn(d.dropIn)+fmtIn(d.dropIn)+'″<small>'+(Math.abs(d.dropIn)<0.05?'ON LINE':d.dropIn<0?'DROP':'RISE')+'</small>';
+    $('#wIn').innerHTML=fmtIn(d.driftIn)+'″<small>DRIFT</small>';
     $('#meta').innerHTML=
-      `<span><b>DROP</b>${fmt(Math.abs(d.dropIn),1)}″ ${d.dropIn<0?'low':'high'}</span>`+
-      `<span><b>DRIFT</b>${fmt(Math.abs(d.driftIn),1)}″</span>`+
       `<span><b>VEL</b>${Math.round(d.v)} fps</span>`+
       `<span><b>ENERGY</b>${Math.round(d.e)} ft·lb</span>`+
       `<span><b>TOF</b>${fmt(d.t,2)} s</span>`;
@@ -376,7 +494,8 @@ function renderTable(){
     const ec=clicksOf(d.elev),wc=clicksOf(d.wind);
     const e=(d.elev>=0?'+':'−')+fmt(Math.abs(d.elev),unit);
     const w=wc===0?'–':(d.wind>0?'R ':'L ')+fmt(Math.abs(d.wind),unit);
-    return `<tr class="${y===S.range?'sel':''}${y===r.zero?' zero':''}" data-y="${y}"><td>${y}</td><td>${e}</td><td class="c">${ec}</td><td>${w}</td><td>${Math.round(d.v)}</td></tr>`;
+    const di=sgn(d.dropIn)+fmtIn(d.dropIn);
+    return `<tr class="${y===S.range?'sel':''}${y===r.zero?' zero':''}" data-y="${y}"><td>${y}</td><td class="in">${di}</td><td>${e}</td><td class="c">${ec}</td><td>${w}</td></tr>`;
   }).join('');
 }
 
@@ -496,7 +615,256 @@ $('#lNew').onclick=()=>addProfile('l',false);$('#lCopy').onclick=()=>addProfile(
 // switching profile from the main screen should also refresh the sheet if open
 ['#selRifle','#selLoad'].forEach(s=>$(s).addEventListener('change',fillSetup));
 
+/* tabs */
+function showTab(t){
+  ['dope','wind','log'].forEach(n=>{
+    $('#view'+n[0].toUpperCase()+n.slice(1)).hidden=t!==n;
+    $('#tab'+n[0].toUpperCase()+n.slice(1)).classList.toggle('on',t===n);
+  });
+  S.tab=t;save();window.scrollTo(0,0);
+  if(t==='log')renderLog();
+  if(t==='wind')cwStart();else cwStop();
+}
+$('#tabDope').onclick=()=>showTab('dope');$('#tabWind').onclick=()=>showTab('wind');$('#tabLog').onclick=()=>showTab('log');
+let toastT=0;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600);}
+
+/* ---------- WIND tab: live compass + forecast wind ---------- */
+const CWD=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const cwCard=d=>CWD[Math.round(d/22.5)%16];
+const norm=a=>((a%360)+360)%360, signed=a=>((a+540)%360)-180;
+const MPH=2.236936;
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+const CW={wind:lsGet('drop.wind',null),pos:lsGet('drop.pos',null),heading:null,shown:0,sx:0,sy:0,have:false,gotAbs:false,on:false,raf:0,fetching:false};
+const svgNS='http://www.w3.org/2000/svg';
+function mk(n,a){const e=document.createElementNS(svgNS,n);for(const k in a)e.setAttribute(k,a[k]);return e;}
+(function cwTicks(){
+  const g=$('#cwTicks');
+  for(let d=0;d<360;d+=5){
+    const major=d%30===0,mid=d%10===0,len=major?16:mid?10:6;
+    g.appendChild(mk('line',{x1:0,y1:-180,x2:0,y2:-180+len,stroke:'#566040','stroke-width':major?2.6:1.2,transform:'rotate('+d+')'}));
+  }
+  for(let d=0;d<360;d+=30){
+    const card=d%90===0;
+    const t=mk('text',{x:0,y:card?-146:-148,'text-anchor':'middle','font-family':'inherit','font-weight':card?800:600,'font-size':card?32:13,fill:d===0?'#ff6b1a':'#c9c4ac',transform:'rotate('+d+')'});
+    t.textContent=card?'NESW'[d/90]:d;g.appendChild(t);
+  }
+})();
+const BFT_MPH=[1,4,8,13,19,25,32,39,47,55,64,73];
+const BFT=['Calm','Light air','Light breeze','Gentle breeze','Moderate breeze','Fresh breeze','Strong breeze','Near gale','Gale','Strong gale','Storm','Violent storm','Hurricane force'];
+function cwBft(mph){let i=0;while(i<BFT_MPH.length&&mph>=BFT_MPH[i])i++;return BFT[i];}
+function cwClock(deg){const h=norm(deg)/30;const w=Math.floor(h);const half=h-w>0.01;const n=(w===0?12:w);return half?n+':30':String(n);}
+
+function cwRender(){
+  const w=CW.wind;if(!w){cwRel();return;}
+  const sp=w.speed*MPH,gu=w.gust*MPH;
+  $('#cwSpd').textContent=sp<10?sp.toFixed(1):Math.round(sp);
+  $('#cwBft').textContent=cwBft(sp);
+  $('#cwFrom').textContent=cwCard(w.dir);
+  $('#cwFromDeg').textContent=Math.round(w.dir)+'° · blowing toward '+cwCard(norm(w.dir+180));
+  $('#cwGust').innerHTML=Math.round(gu)+' <small>MPH</small>';
+  $('#cwGustU').textContent=gu-sp>4?'gusty':'steady';
+  $('#cwWind').style.display='';$('#cwWind').setAttribute('transform','rotate('+w.dir+')');
+  $('#cwHourly').innerHTML=(w.hourly||[]).map(p=>{
+    const hr=+p.t.slice(11,13),lbl=(hr%12||12)+(hr<12?'a':'p');
+    return `<div class="hr">${lbl}<svg viewBox="-15 -15 30 30"><g transform="rotate(${p.dir})"><polygon points="-3,-12 3,-12 3,-3 8,-3 0,11 -8,-3 -3,-3" fill="#ff6b1a" stroke="#12150e" stroke-width="1.5" stroke-linejoin="round"/></g></svg><b>${Math.round(p.speed*MPH)}</b>${cwCard(p.dir)}</div>`;
+  }).join('');
+  cwRel();
+}
+function cwRel(){
+  const w=CW.wind,btn=$('#cwUse');
+  if(!w){btn.disabled=true;$('#cwRel').textContent='--';$('#cwRelSub').textContent='Waiting for wind data';return;}
+  if(!CW.have){btn.disabled=true;$('#cwRel').textContent='--';$('#cwRelSub').textContent='Compass off: the dial is fixed north-up';return;}
+  const rel=signed(w.dir-CW.heading),a=Math.abs(rel),sp=w.speed*MPH;
+  const head=sp*Math.cos(rel*Math.PI/180),cross=sp*Math.sin(rel*Math.PI/180);
+  const side=rel>0?'right':'left';
+  const word=a<22?'Headwind':a>158?'Tailwind':a<68?'Front quarter':a>112?'Rear quarter':'Crosswind';
+  $('#cwRel').textContent=(a<22||a>158)?word:word+' · from '+side;
+  $('#cwRelSub').textContent=`${Math.round(a)}° ${side} of ahead · ${cwClock(norm(rel))} o'clock · cross ${Math.abs(cross).toFixed(1)} mph · ${head<0?'tail':'head'} ${Math.abs(head).toFixed(1)} mph`;
+  btn.disabled=false;
+}
+function cwFrame(){
+  if(!CW.on)return;
+  const target=CW.have?CW.heading:0,d=signed(target-CW.shown);
+  if(Math.abs(d)>0.05)CW.shown=norm(CW.shown+d*0.22);
+  $('#cwDial').setAttribute('transform','rotate('+(-CW.shown).toFixed(2)+')');
+  CW.raf=requestAnimationFrame(cwFrame);
+}
+function cwPush(h){
+  if(h==null||isNaN(h))return;
+  const r=h*Math.PI/180;
+  if(!CW.have){CW.sx=Math.cos(r);CW.sy=Math.sin(r);CW.have=true;CW.shown=norm(h);cwStatus();}
+  else{CW.sx+=(Math.cos(r)-CW.sx)*0.25;CW.sy+=(Math.sin(r)-CW.sy)*0.25;}
+  CW.heading=norm(Math.atan2(CW.sy,CW.sx)*180/Math.PI);
+  cwRel();
+}
+/* top-edge heading when the phone is flat or tilted; camera heading when held upright */
+function cwHeadingFrom(alpha,beta,gamma){
+  if(Math.abs(beta)<50)return norm(360-alpha);
+  const d=Math.PI/180,a=alpha*d,b=beta*d,g=gamma*d;
+  const cA=Math.cos(a),sA=Math.sin(a),sB=Math.sin(b),cG=Math.cos(g),sG=Math.sin(g);
+  const rA=-cA*sG-sA*sB*cG,rB=-sA*sG+cA*sB*cG;
+  let h=Math.atan(rA/rB);if(rB<0)h+=Math.PI;else if(rA<0)h+=2*Math.PI;
+  return h*180/Math.PI;
+}
+function cwOnAbs(e){if(e.alpha==null)return;CW.gotAbs=true;cwPush(cwHeadingFrom(e.alpha,e.beta,e.gamma));}
+function cwOnRel(e){
+  if(e.webkitCompassHeading!=null){CW.gotAbs=true;cwPush(e.webkitCompassHeading);}
+  else if(e.absolute&&e.alpha!=null){CW.gotAbs=true;cwPush(cwHeadingFrom(e.alpha,e.beta,e.gamma));}
+}
+let cwNone=0,cwDenied=false;
+function cwListen(){
+  window.addEventListener('deviceorientationabsolute',cwOnAbs,true);
+  window.addEventListener('deviceorientation',cwOnRel,true);
+  clearTimeout(cwNone);cwNone=setTimeout(()=>{
+    if(CW.gotAbs)return;
+    const needs=typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function';
+    if(needs&&!cwDenied)$('#cwEnable').style.display='block';
+    cwStatus(needs?'Tap Enable compass':'none');
+  },2500);
+}
+function cwStart(){
+  if(CW.on)return;CW.on=true;CW.have=false;CW.gotAbs=false;cwDenied=false;
+  $('#cwEnable').style.display='none';cwListen();
+  cwRender();cwStatus();cwFrame();
+  if(!CW.wind||Date.now()-CW.wind.at>5*60*1000)cwLocate();
+  else $('#cwLoc').textContent=CW.pos?cwFmtLoc(CW.pos):'LOCATING…';
+}
+function cwStop(){
+  if(!CW.on)return;CW.on=false;cancelAnimationFrame(CW.raf);clearTimeout(cwNone);
+  window.removeEventListener('deviceorientationabsolute',cwOnAbs,true);
+  window.removeEventListener('deviceorientation',cwOnRel,true);
+}
+$('#cwEnable').onclick=async()=>{
+  try{
+    const r=await DeviceOrientationEvent.requestPermission();
+    if(r!=='granted'){cwDenied=true;cwStatus();return;}
+    $('#cwEnable').style.display='none';cwListen();
+  }catch(e){cwDenied=true;cwStatus();}
+};
+function cwStatus(extra){
+  const parts=[];
+  if(extra==='none')parts.push('No compass sensor found on this phone');
+  else if(extra==='Tap Enable compass'&&!CW.have)parts.push('Compass needs permission');
+  else if(cwDenied)parts.push('Compass permission denied');
+  else parts.push(CW.have?'Compass live':'Compass starting…');
+  if(CW.wind&&CW.wind.at){
+    const m=Math.round((Date.now()-CW.wind.at)/60000);
+    parts.push('Wind updated '+(m<1?'just now':m+' min ago'));
+  }
+  if(extra&&extra!=='none'&&extra!=='Tap Enable compass')parts.push(extra);
+  $('#cwStatus').innerHTML=parts.join('<br>');
+}
+function cwFmtLoc(p){return Math.abs(p.lat).toFixed(2)+'°'+(p.lat>=0?'N':'S')+' '+Math.abs(p.lon).toFixed(2)+'°'+(p.lon>=0?'E':'W');}
+async function cwFetch(){
+  if(!CW.pos||CW.fetching)return;
+  CW.fetching=true;$('#cwLoc').textContent=cwFmtLoc(CW.pos);
+  const u='https://api.open-meteo.com/v1/forecast?latitude='+CW.pos.lat+'&longitude='+CW.pos.lon+
+    '&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=ms&timezone=auto&forecast_hours=12';
+  try{
+    const r=await fetch(u);if(!r.ok)throw new Error(r.status);
+    const j=await r.json();
+    CW.wind={speed:j.current.wind_speed_10m,dir:j.current.wind_direction_10m,gust:j.current.wind_gusts_10m,
+      hourly:j.hourly.time.map((t,i)=>({t,speed:j.hourly.wind_speed_10m[i],dir:j.hourly.wind_direction_10m[i]})),at:Date.now()};
+    lsSet('drop.wind',CW.wind);cwRender();cwStatus();
+  }catch(e){cwRender();cwStatus(CW.wind?'Offline: showing the last reading':'Could not load wind data (no signal?)');}
+  CW.fetching=false;
+}
+function cwLocate(){
+  if(!navigator.geolocation){cwStatus('Location not available');return;}
+  navigator.geolocation.getCurrentPosition(p=>{
+    CW.pos={lat:p.coords.latitude,lon:p.coords.longitude};lsSet('drop.pos',CW.pos);cwFetch();
+  },()=>{
+    $('#cwLoc').textContent=CW.pos?cwFmtLoc(CW.pos)+' (SAVED)':'NO LOCATION';
+    if(CW.pos)cwFetch();else cwStatus('Allow location to get local wind');
+  },{enableHighAccuracy:false,timeout:12000,maximumAge:600000});
+}
+$('#cwUse').onclick=()=>{
+  if(!CW.wind||!CW.have)return;
+  const rel=norm(CW.wind.dir-CW.heading);
+  S.windMph=Math.round(CW.wind.speed*MPH);
+  S.windDeg=Math.round(rel/15)*15%360;
+  save();render();showTab('dope');
+  toast('Wind set: '+S.windMph+" mph from "+cwClock(S.windDeg)+" o'clock");
+};
+
+/* harvest log */
+let LOG=[];try{LOG=JSON.parse(localStorage.getItem('drop.log.v1'))||[];}catch(e){LOG=[];}
+function saveLog(){try{localStorage.setItem('drop.log.v1',JSON.stringify(LOG));}catch(e){}}
+let editId=null;
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function condText(){return (S.windMph>0?'Wind '+S.windMph+' mph from '+clockText(S.windDeg)+" o'clock":'Calm')+', '+S.temp+'°F';}
+function openEntry(id){
+  editId=id;const e=id?LOG.find(x=>x.id===id):null;
+  $('#entryTitle').textContent=e?'EDIT HARVEST':'NEW HARVEST';
+  $('#hDate').value=e?e.date:todayStr();
+  $('#hSpecies').value=e?e.species:'';
+  $('#hSex').value=e?e.sex:'';
+  $('#hPts').value=e&&e.pts!=null?e.pts:'';
+  $('#hRange').value=e?(e.range==null?'':e.range):S.range;
+  $('#hLoc').value=e?e.loc:'';
+  $('#hCond').value=e?e.cond:condText();
+  $('#hSetup').value=e?e.setup:rifle().name+' · '+load().name;
+  $('#hNotes').value=e?e.notes:'';
+  $('#entryDel').style.display=e?'':'none';
+  $('#entry').classList.add('open');$('#entry').scrollTop=0;
+}
+function closeEntry(){$('#entry').classList.remove('open');}
+$('#newHarvest').onclick=()=>openEntry(null);
+$('#entryCancel').onclick=closeEntry;
+$('#entrySave').onclick=()=>{
+  const num=v=>{const n=parseFloat(v);return isNaN(n)?null:n;};
+  const o={
+    date:$('#hDate').value||todayStr(),species:$('#hSpecies').value.trim()||'Harvest',sex:$('#hSex').value,
+    pts:num($('#hPts').value),range:num($('#hRange').value),loc:$('#hLoc').value.trim(),
+    cond:$('#hCond').value.trim(),setup:$('#hSetup').value.trim(),notes:$('#hNotes').value.trim()
+  };
+  if(editId){const i=LOG.findIndex(x=>x.id===editId);if(i>=0)LOG[i]=Object.assign(LOG[i],o);}
+  else LOG.push(Object.assign({id:uid('h'),created:Date.now()},o));
+  saveLog();closeEntry();renderLog();
+};
+$('#entryDel').onclick=()=>{
+  if(!editId||!confirm('Delete this harvest?'))return;
+  LOG=LOG.filter(x=>x.id!==editId);saveLog();closeEntry();renderLog();
+};
+function fmtDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});}catch(e){return d;}}
+function renderLog(){
+  const rows=LOG.slice().sort((a,b)=>(b.date.localeCompare(a.date))||((b.created||0)-(a.created||0)));
+  const by={};rows.forEach(r=>{by[r.species]=(by[r.species]||0)+1;});
+  $('#logStats').innerHTML=rows.length?`<span class="stat"><b>${rows.length}</b>TOTAL</span>`+Object.keys(by).map(k=>`<span class="stat"><b>${by[k]}</b>${esc(k)}</span>`).join(''):'';
+  $('#logList').innerHTML=rows.length?rows.map(r=>{
+    const l2=[r.sex,r.pts!=null?r.pts+' pt'+(r.pts===1?'':'s'):'',r.range!=null?r.range+' yd':''].filter(Boolean).join(' · ');
+    const l3=[r.setup,r.cond,r.loc,r.notes].filter(Boolean).map(esc).join('<br>');
+    return `<div class="logcard" data-id="${r.id}"><div class="l1"><b>${esc(r.species)}</b><span>${esc(fmtDate(r.date))}</span></div>${l2?`<div class="l2">${esc(l2)}</div>`:''}${l3?`<div class="l3">${l3}</div>`:''}</div>`;
+  }).join(''):'<div class="empty">No harvests logged yet.<br>Tap + NEW to add one.</div>';
+}
+$('#logList').onclick=e=>{const c=e.target.closest('.logcard');if(c)openEntry(c.dataset.id);};
+$('#logExport').onclick=()=>{
+  const blob=new Blob([JSON.stringify({app:'drop',version:1,harvests:LOG},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='drop-harvest-log-'+todayStr()+'.json';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);
+};
+$('#logImport').onclick=()=>$('#logFile').click();
+$('#logFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const j=JSON.parse(rd.result),arr=Array.isArray(j)?j:j.harvests;
+      if(!Array.isArray(arr))throw 0;
+      const have=new Set(LOG.map(x=>x.id));let n=0;
+      arr.forEach(x=>{if(x&&x.id&&x.date&&!have.has(x.id)){LOG.push(x);have.add(x.id);n++;}});
+      saveLog();renderLog();alert('Imported '+n+' harvest'+(n===1?'':'s')+'.');
+    }catch(err){alert('That file is not a Drop harvest backup.');}
+    e.target.value='';
+  };
+  rd.readAsText(f);
+};
+
 render();
+showTab(S.tab==='log'?'log':'dope');
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 </script>
 </body>
