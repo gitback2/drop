@@ -292,7 +292,7 @@ td.dim{color:var(--mute)}
 
 <div id="toast"></div>
 
-<div class="ver" id="ver">DROP v15</div>
+<div class="ver" id="ver">DROP v17</div>
 
 <nav class="tabs"><button id="tabDope" class="on">DOPE</button><button id="tabWind">WIND</button><button id="tabLog">LOG</button></nav>
 
@@ -427,6 +427,19 @@ function loadState(){
   return clone(DEF);
 }
 let S=loadState();
+/* v16: add the Barnes 150 and 168 gr loads once (box velocity at 24" barrel, G1 BC); deleting them keeps them gone */
+if(!S.seed16){
+  [{id:'l2',name:'Barnes VOR-TX 150gr TTSX BT',wt:150,bc:0.447,model:'G1',mv:2900},
+   {id:'l3',name:'Barnes VOR-TX 168gr TTSX BT',wt:168,bc:0.478,model:'G1',mv:2700}
+  ].forEach(n=>{if(!S.loads.some(l=>l.id===n.id))S.loads.push(n);});
+  S.seed16=true;try{localStorage.setItem('drop.v1',JSON.stringify(S));}catch(e){}
+}
+/* v17: 150 gr BC refit to Barnes' published table (only if still the v16 value) */
+if(!S.seed17){
+  const l2=S.loads.find(l=>l.id==='l2');
+  if(l2&&l2.wt===150&&l2.bc===0.44&&l2.mv===2900)l2.bc=0.447;
+  S.seed17=true;try{localStorage.setItem('drop.v1',JSON.stringify(S));}catch(e){}
+}
 function save(){try{localStorage.setItem('drop.v1',JSON.stringify(S));}catch(e){}}
 const rifle=()=>S.rifles.find(r=>r.id===S.rifleId)||S.rifles[0];
 const load=()=>S.loads.find(l=>l.id===S.loadId)||S.loads[0];
