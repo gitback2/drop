@@ -1,5 +1,5 @@
 // Bump CACHE when you change any file, then fully close and reopen the app to update.
-const CACHE='drop-v14';
+const CACHE='drop-v15';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-v9-192.png','./icon-v9-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));

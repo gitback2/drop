@@ -136,6 +136,32 @@ td.c{color:var(--moss);font-weight:700}
 .hr b{display:block;color:var(--ink);font-size:18px}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--moss);color:#12150e;font-weight:800;letter-spacing:.06em;padding:12px 18px;border-radius:12px;z-index:30;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap}
 #toast.on{opacity:1}
+
+.stepper button,.fine button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.fine{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.fine button{height:44px;font-size:17px;font-weight:700;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+.fine button:active{background:var(--blaze);color:#150c04}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+table{table-layout:auto}
+th{font-size:10px;letter-spacing:.06em;padding:4px 3px 6px;white-space:nowrap}
+td{font-size:15px;padding:9px 3px}
+td.ec b{font-weight:700;color:#fff}
+td.ec i{font-style:normal;color:var(--moss);font-weight:800;margin-left:5px}
+td.dim{color:var(--mute)}
+.tnote{font-size:12px;color:var(--mute);margin-top:8px;line-height:1.35}
+.ver{text-align:center;font-size:12px;letter-spacing:.2em;color:var(--mute);font-weight:700;padding:14px 0 90px}
+.pbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pth{position:relative;width:82px;height:82px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#10130b}
+.pth img{width:100%;height:100%;object-fit:cover;display:block}
+.pth .x{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;border:0;font-size:16px;line-height:1;font-weight:800}
+.padd{width:82px;height:82px;border-radius:10px;border:2px dashed var(--line);background:none;color:var(--moss);font-weight:800;font-size:13px;letter-spacing:.08em}
+.lthumbs{display:flex;gap:6px;margin-top:8px;overflow:hidden}
+.lthumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.lthumbs span{width:64px;height:64px;border-radius:8px;background:var(--panel2);display:flex;align-items:center;justify-content:center;color:var(--mute);font-weight:800}
+#viewer{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:40;display:none;align-items:center;justify-content:center}
+#viewer.open{display:flex}
+#viewer img{max-width:100%;max-height:100%;object-fit:contain}
+#viewer button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;height:44px;padding:0 18px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);font-weight:800;letter-spacing:.12em}
 </style>
 </head>
 <body>
@@ -170,7 +196,8 @@ td.c{color:var(--moss);font-weight:700}
       <div class="numbox"><input id="range" type="number" inputmode="numeric" min="25" max="1200"><span>YD</span></div>
       <button id="rPlus" aria-label="more">+</button>
     </div>
-    <input type="range" id="rangeSlider" min="25" max="1000" step="5">
+    <div class="fine"><button id="rM25">−25</button><button id="rM10">−10</button><button id="rP10">+10</button><button id="rP25">+25</button></div>
+    <input type="range" id="rangeSlider" min="0" max="1000" step="1">
     <div class="chips" id="chips"></div>
   </section>
 
@@ -196,9 +223,10 @@ td.c{color:var(--moss);font-weight:700}
   <section class="card">
     <h2>DOPE CARD <span id="cardTag"></span></h2>
     <table>
-      <thead><tr><th>YD</th><th>DROP″</th><th id="thE">ELEV</th><th>CLICKS</th><th>WIND</th></tr></thead>
+      <thead><tr><th>YD</th><th>DROP″</th><th id="thE">ELEV·CLK</th><th>WIND</th><th>FPS</th><th>FT-LB</th></tr></thead>
       <tbody id="tbody"></tbody>
     </table>
+    <div class="tnote" id="tnote"></div>
   </section>
 
   <section class="card">
@@ -222,7 +250,7 @@ td.c{color:var(--moss);font-weight:700}
   <div id="logList"></div>
   <div class="acts" style="margin-top:14px"><button id="logExport">EXPORT BACKUP</button><button id="logImport">IMPORT</button></div>
   <input type="file" id="logFile" accept="application/json,.json" hidden>
-  <div class="foot">Saved on this phone only. Export a backup now and then: clearing the browser's site data or removing the app erases the log.</div>
+  <div class="foot">Saved on this phone only, photos included. Export a backup now and then: clearing the browser's site data or removing the app erases the log and photos.</div>
 </div>
 
 <div class="wrap" id="viewWind" hidden>
@@ -264,6 +292,8 @@ td.c{color:var(--moss);font-weight:700}
 
 <div id="toast"></div>
 
+<div class="ver" id="ver">DROP v15</div>
+
 <nav class="tabs"><button id="tabDope" class="on">DOPE</button><button id="tabWind">WIND</button><button id="tabLog">LOG</button></nav>
 
 <div id="entry">
@@ -280,12 +310,15 @@ td.c{color:var(--moss);font-weight:700}
         <div class="fld full"><label>CONDITIONS</label><input id="hCond" type="text"></div>
         <div class="fld full"><label>RIFLE &amp; LOAD</label><input id="hSetup" type="text"></div>
         <div class="fld full"><label>NOTES</label><textarea id="hNotes"></textarea></div>
+        <div class="fld full"><label>PHOTOS</label><div class="pbar" id="pbar"></div><input type="file" id="pFile" accept="image/*" multiple hidden></div>
       </div>
       <datalist id="spList"><option value="Whitetail deer"><option value="Hog"><option value="Turkey"><option value="Axis deer"><option value="Elk"><option value="Squirrel"><option value="Duck"></datalist>
       <div class="acts" style="margin:14px 0 0"><button id="entryCancel">CANCEL</button><button id="entryDel" class="del">DELETE</button></div>
     </section>
   </div>
 </div>
+
+<div id="viewer"><img id="viewerImg" alt=""><button id="viewerX">CLOSE</button></div>
 
 <div id="setup">
   <div class="wrap">
@@ -433,11 +466,11 @@ function render(){
   // selectors
   fillSel($('#selRifle'),S.rifles,S.rifleId);fillSel($('#selLoad'),S.loads,S.loadId);
   const unit=r.clickU==='mil'?'MIL':'MOA';
-  $('#eUnit').textContent=unit;$('#wUnit').textContent=unit;$('#thE').textContent='ELEV '+unit;
+  $('#eUnit').textContent=unit;$('#wUnit').textContent=unit;$('#thE').textContent='ELEV·CLK';
   $('#zeroTag').textContent=r.zero+' YD ZERO';
   // inputs (don't clobber while typing)
   setVal('#range',S.range);setVal('#wind',S.windMph);setVal('#temp',S.temp);setVal('#alt',S.alt);
-  $('#rangeSlider').value=Math.min(1000,S.range);$('#windSlider').value=Math.min(30,S.windMph);
+  if(!sliderDrag)$('#rangeSlider').value=ydToP(Math.min(1000,S.range));$('#windSlider').value=Math.min(30,S.windMph);
   document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',+b.dataset.y===S.range));
   // result
   const d=dope(S.range);
@@ -484,18 +517,19 @@ function renderWind(){
   drawDial();
 }
 function renderTable(){
-  const r=rifle(),unit=r.clickU==='mil'?2:1;
-  const ys=[];for(let y=50;y<=800;y+=50)ys.push(y);
+  const r=rifle(),unit=r.clickU==='mil'?2:1,uname=r.clickU==='mil'?'MIL':'MOA';
+  const ys=[];for(let y=25;y<=250;y+=25)ys.push(y);for(let y=300;y<=1000;y+=50)ys.push(y);
   if(!ys.includes(S.range))ys.push(S.range);
   ys.sort((a,b)=>a-b);
   $('#cardTag').textContent=S.windMph>0?`${S.windMph} MPH @ ${clockText(S.windDeg)}`:'NO WIND';
+  $('#tnote').textContent=`Elevation in ${uname}, then clicks (${r.clickV} ${uname} each). Wind in ${uname}. FPS and FT-LB are the bullet's velocity and energy at that range.`;
   $('#tbody').innerHTML=ys.map(y=>{
     const d=dope(y);if(!d)return '';
     const ec=clicksOf(d.elev),wc=clicksOf(d.wind);
     const e=(d.elev>=0?'+':'−')+fmt(Math.abs(d.elev),unit);
     const w=wc===0?'–':(d.wind>0?'R ':'L ')+fmt(Math.abs(d.wind),unit);
     const di=sgn(d.dropIn)+fmtIn(d.dropIn);
-    return `<tr class="${y===S.range?'sel':''}${y===r.zero?' zero':''}" data-y="${y}"><td>${y}</td><td class="in">${di}</td><td>${e}</td><td class="c">${ec}</td><td>${w}</td></tr>`;
+    return `<tr class="${y===S.range?'sel':''}${y===r.zero?' zero':''}" data-y="${y}"><td>${y}</td><td class="in">${di}</td><td class="ec"><b>${e}</b><i>${ec}</i></td><td>${w}</td><td class="dim">${Math.round(d.v)}</td><td class="dim">${Math.round(d.e)}</td></tr>`;
   }).join('');
 }
 
@@ -550,11 +584,29 @@ function drawDial(){
 /* controls */
 function setRange(v){v=Math.round(+v);if(!(v>=25))v=25;if(v>1200)v=1200;S.range=v;save();render();}
 function setWind(v){v=Math.round(+v*10)/10;if(!(v>=0))v=0;if(v>60)v=60;S.windMph=v;save();render();}
-$('#rMinus').onclick=()=>setRange(S.range-25);
-$('#rPlus').onclick=()=>setRange(S.range+25);
+/* hold a button to repeat; speeds up the longer it is held */
+function hold(id,fn){
+  const el=$(id);let t=0,n=0,on=false;
+  const tick=()=>{if(!on)return;fn();n++;t=setTimeout(tick,n>14?50:n>5?90:140);};
+  const stop=()=>{on=false;clearTimeout(t);};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();stop();on=true;n=0;fn();t=setTimeout(tick,380);});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,stop));
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+}
+const SNAP_P=800;
+function pToYd(p){p=+p;if(p<=SNAP_P)return Math.round((25+p/SNAP_P*275)/5)*5;return Math.round((300+(p-SNAP_P)/(1000-SNAP_P)*700)/25)*25;}
+function ydToP(y){return y<=300?(y-25)/275*SNAP_P:SNAP_P+(y-300)/700*(1000-SNAP_P);}
+let sliderDrag=false;
+hold('#rMinus',()=>setRange(S.range-1));hold('#rPlus',()=>setRange(S.range+1));
+hold('#rM10',()=>setRange(S.range-10));hold('#rP10',()=>setRange(S.range+10));
+hold('#rM25',()=>setRange(S.range-25));hold('#rP25',()=>setRange(S.range+25));
+$('#range').onfocus=e=>{try{e.target.select();}catch(x){}};
 $('#range').oninput=e=>{const v=+e.target.value;if(v>=25&&v<=1200){S.range=Math.round(v);save();renderLite();}};
 $('#range').onchange=e=>setRange(e.target.value);
-$('#rangeSlider').oninput=e=>setRange(e.target.value);
+const rs=$('#rangeSlider');
+rs.addEventListener('pointerdown',()=>{sliderDrag=true;});
+['pointerup','pointercancel'].forEach(ev=>rs.addEventListener(ev,()=>{sliderDrag=false;render();}));
+rs.oninput=e=>{const y=pToYd(e.target.value);if(y!==S.range)setRange(y);};
 $('#wMinus').onclick=()=>setWind(S.windMph-1);
 $('#wPlus').onclick=()=>setWind(S.windMph+1);
 $('#wind').oninput=e=>{const v=+e.target.value;if(v>=0&&v<=60){S.windMph=v;save();renderLite();}};
@@ -568,7 +620,7 @@ $('#tbody').onclick=e=>{const tr=e.target.closest('tr');if(tr)setRange(tr.datase
 $('#selRifle').onchange=e=>{S.rifleId=e.target.value;save();render();};
 $('#selLoad').onchange=e=>{S.loadId=e.target.value;save();render();};
 (function chips(){
-  $('#chips').innerHTML=[100,200,300,400,500,600].map(y=>`<button data-y="${y}">${y}</button>`).join('');
+  $('#chips').innerHTML=[50,100,150,200,250,300,400,500].map(y=>`<button data-y="${y}">${y}</button>`).join('');
   $('#chips').onclick=e=>{const b=e.target.closest('button');if(b)setRange(b.dataset.y);};
 })();
 
@@ -789,10 +841,55 @@ $('#cwUse').onclick=()=>{
   toast('Wind set: '+S.windMph+" mph from "+cwClock(S.windDeg)+" o'clock");
 };
 
+/* photo store (IndexedDB): {id, full, thumb} as JPEG data URLs */
+const PH={db:null,ok:true};
+function phOpen(){
+  return new Promise(res=>{
+    if(PH.db)return res(PH.db);
+    try{
+      const rq=indexedDB.open('drop-photos',1);
+      rq.onupgradeneeded=()=>rq.result.createObjectStore('p',{keyPath:'id'});
+      rq.onsuccess=()=>{PH.db=rq.result;res(PH.db);};
+      rq.onerror=()=>{PH.ok=false;res(null);};
+    }catch(e){PH.ok=false;res(null);}
+  });
+}
+async function phTx(mode,fn){
+  const db=await phOpen();if(!db)return null;
+  return new Promise(res=>{
+    try{
+      const tx=db.transaction('p',mode),st=tx.objectStore('p');let out=null;
+      const rq=fn(st);if(rq)rq.onsuccess=()=>{out=rq.result;};
+      tx.oncomplete=()=>res(out);tx.onerror=tx.onabort=()=>res(null);
+    }catch(e){res(null);}
+  });
+}
+const phGet=id=>phTx('readonly',st=>st.get(id));
+const phPut=o=>phTx('readwrite',st=>st.put(o));
+const phDel=id=>phTx('readwrite',st=>st.delete(id));
+function shrink(img,max,q){
+  const sc=Math.min(1,max/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',q);
+}
+function loadImg(file){
+  return new Promise((res,rej)=>{
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{res(im);setTimeout(()=>URL.revokeObjectURL(u),500);};
+    im.onerror=()=>{URL.revokeObjectURL(u);rej();};
+    im.src=u;
+  });
+}
+async function makePhoto(file){
+  const im=await loadImg(file);
+  return {id:uid('p'),full:shrink(im,1280,0.82),thumb:shrink(im,240,0.78)};
+}
+
 /* harvest log */
 let LOG=[];try{LOG=JSON.parse(localStorage.getItem('drop.log.v1'))||[];}catch(e){LOG=[];}
 function saveLog(){try{localStorage.setItem('drop.log.v1',JSON.stringify(LOG));}catch(e){}}
-let editId=null;
+let editId=null,edPh=[],edRemoved=[];
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function condText(){return (S.windMph>0?'Wind '+S.windMph+' mph from '+clockText(S.windDeg)+" o'clock":'Calm')+', '+S.temp+'°F';}
 function openEntry(id){
@@ -807,25 +904,48 @@ function openEntry(id){
   $('#hCond').value=e?e.cond:condText();
   $('#hSetup').value=e?e.setup:rifle().name+' · '+load().name;
   $('#hNotes').value=e?e.notes:'';
+  edPh=[];edRemoved=[];renderPbar();
+  if(e&&e.photos&&e.photos.length)Promise.all(e.photos.map(phGet)).then(a=>{a.forEach(x=>{if(x)edPh.push({id:x.id,thumb:x.thumb,saved:true});});renderPbar();});
   $('#entryDel').style.display=e?'':'none';
   $('#entry').classList.add('open');$('#entry').scrollTop=0;
 }
+function renderPbar(){
+  $('#pbar').innerHTML=edPh.map((p,i)=>`<div class="pth"><img src="${p.thumb}" data-i="${i}" alt=""><button class="x" data-x="${i}" aria-label="remove">×</button></div>`).join('')+
+    (PH.ok?'<button class="padd" id="pAdd">+ PHOTO</button>':'<div class="hint">Photos are not available in this browser.</div>');
+}
+$('#pbar').onclick=async e=>{
+  const x=e.target.closest('[data-x]');
+  if(x){const p=edPh.splice(+x.dataset.x,1)[0];if(p&&p.saved)edRemoved.push(p.id);renderPbar();return;}
+  if(e.target.id==='pAdd'){$('#pFile').click();return;}
+  const im=e.target.closest('img[data-i]');
+  if(im){const p=edPh[+im.dataset.i];const f=p.full?p:await phGet(p.id);if(f)openViewer(f.full);}
+};
+$('#pFile').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';
+  for(const f of files){try{const ph=await makePhoto(f);edPh.push(ph);renderPbar();}catch(err){alert('Could not read that photo.');}}
+};
+function openViewer(src){$('#viewerImg').src=src;$('#viewer').classList.add('open');}
+$('#viewer').onclick=()=>{$('#viewer').classList.remove('open');$('#viewerImg').removeAttribute('src');};
 function closeEntry(){$('#entry').classList.remove('open');}
 $('#newHarvest').onclick=()=>openEntry(null);
 $('#entryCancel').onclick=closeEntry;
-$('#entrySave').onclick=()=>{
+$('#entrySave').onclick=async()=>{
   const num=v=>{const n=parseFloat(v);return isNaN(n)?null:n;};
   const o={
     date:$('#hDate').value||todayStr(),species:$('#hSpecies').value.trim()||'Harvest',sex:$('#hSex').value,
     pts:num($('#hPts').value),range:num($('#hRange').value),loc:$('#hLoc').value.trim(),
     cond:$('#hCond').value.trim(),setup:$('#hSetup').value.trim(),notes:$('#hNotes').value.trim()
   };
+  for(const p of edPh){if(!p.saved&&p.full){await phPut({id:p.id,full:p.full,thumb:p.thumb});p.saved=true;}}
+  for(const id of edRemoved)await phDel(id);
+  o.photos=edPh.map(p=>p.id);
   if(editId){const i=LOG.findIndex(x=>x.id===editId);if(i>=0)LOG[i]=Object.assign(LOG[i],o);}
   else LOG.push(Object.assign({id:uid('h'),created:Date.now()},o));
   saveLog();closeEntry();renderLog();
 };
 $('#entryDel').onclick=()=>{
   if(!editId||!confirm('Delete this harvest?'))return;
+  const gone=LOG.find(x=>x.id===editId);if(gone&&gone.photos)gone.photos.forEach(phDel);
   LOG=LOG.filter(x=>x.id!==editId);saveLog();closeEntry();renderLog();
 };
 function fmtDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});}catch(e){return d;}}
@@ -836,12 +956,23 @@ function renderLog(){
   $('#logList').innerHTML=rows.length?rows.map(r=>{
     const l2=[r.sex,r.pts!=null?r.pts+' pt'+(r.pts===1?'':'s'):'',r.range!=null?r.range+' yd':''].filter(Boolean).join(' · ');
     const l3=[r.setup,r.cond,r.loc,r.notes].filter(Boolean).map(esc).join('<br>');
-    return `<div class="logcard" data-id="${r.id}"><div class="l1"><b>${esc(r.species)}</b><span>${esc(fmtDate(r.date))}</span></div>${l2?`<div class="l2">${esc(l2)}</div>`:''}${l3?`<div class="l3">${l3}</div>`:''}</div>`;
+    return `<div class="logcard" data-id="${r.id}"><div class="l1"><b>${esc(r.species)}</b><span>${esc(fmtDate(r.date))}</span></div>${l2?`<div class="l2">${esc(l2)}</div>`:''}${l3?`<div class="l3">${l3}</div>`:''}${r.photos&&r.photos.length?`<div class="lthumbs" data-ph="${r.photos.join(',')}">${r.photos.slice(0,4).map(()=>'<span>…</span>').join('')}</div>`:''}</div>`;
   }).join(''):'<div class="empty">No harvests logged yet.<br>Tap + NEW to add one.</div>';
+  fillThumbs();
+}
+async function fillThumbs(){
+  for(const box of document.querySelectorAll('#logList .lthumbs')){
+    const ids=box.dataset.ph.split(',');let html='';
+    for(const id of ids.slice(0,4)){const x=await phGet(id);html+=x?`<img src="${x.thumb}" alt="">`:'<span>?</span>';}
+    if(ids.length>4)html+=`<span>+${ids.length-4}</span>`;
+    box.innerHTML=html;
+  }
 }
 $('#logList').onclick=e=>{const c=e.target.closest('.logcard');if(c)openEntry(c.dataset.id);};
-$('#logExport').onclick=()=>{
-  const blob=new Blob([JSON.stringify({app:'drop',version:1,harvests:LOG},null,1)],{type:'application/json'});
+$('#logExport').onclick=async()=>{
+  const photos={};
+  for(const h of LOG)for(const id of (h.photos||[])){const x=await phGet(id);if(x)photos[id]={full:x.full,thumb:x.thumb};}
+  const blob=new Blob([JSON.stringify({app:'drop',version:2,harvests:LOG,photos})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='drop-harvest-log-'+todayStr()+'.json';
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);
 };
@@ -849,12 +980,17 @@ $('#logImport').onclick=()=>$('#logFile').click();
 $('#logFile').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const rd=new FileReader();
-  rd.onload=()=>{
+  rd.onload=async()=>{
     try{
-      const j=JSON.parse(rd.result),arr=Array.isArray(j)?j:j.harvests;
+      const j=JSON.parse(rd.result),arr=Array.isArray(j)?j:j.harvests,ph=(j&&j.photos)||{};
       if(!Array.isArray(arr))throw 0;
       const have=new Set(LOG.map(x=>x.id));let n=0;
-      arr.forEach(x=>{if(x&&x.id&&x.date&&!have.has(x.id)){LOG.push(x);have.add(x.id);n++;}});
+      for(const x of arr){
+        if(x&&x.id&&x.date&&!have.has(x.id)){
+          for(const id of (x.photos||[])){if(ph[id])await phPut({id,full:ph[id].full,thumb:ph[id].thumb});}
+          LOG.push(x);have.add(x.id);n++;
+        }
+      }
       saveLog();renderLog();alert('Imported '+n+' harvest'+(n===1?'':'s')+'.');
     }catch(err){alert('That file is not a Drop harvest backup.');}
     e.target.value='';
